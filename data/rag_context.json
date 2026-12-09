@@ -1,0 +1,51 @@
+{
+  "company_overview": {
+    "company_name": "Aangan Capital",
+    "product_name": "Pre-Approved Loan Against Property (LAP)",
+    "max_offer_amount": "₹75,00,000 (₹75 lakh)",
+    "tenure_range": "3 to 15 years",
+    "eligible_properties": [
+      "Residential (house or flat)",
+      "Commercial (shop or office)",
+      "Industrial (factory)"
+    ],
+    "ineligible_properties": [
+      "Agricultural land or property"
+    ],
+    "eligible_ownership": [
+      "Sole ownership",
+      "Joint ownership"
+    ],
+    "income_requirement": "Salaried or self-employed with income received through a bank account (cash income is not eligible).",
+    "document_requirement": "Original property documents must be available for verification.",
+    "pricing_and_fees_policy": "Exact interest rates, processing fees, final loan valuation, and sanction terms are determined and explained only by a senior loan expert during the follow-up call.",
+    "transfer_policy": "Customers with an existing loan against the property or looking to reduce an existing property loan EMI are routed to a loan-transfer specialist.",
+    "privacy_assurance": "Aangan Capital never asks for OTPs, net-banking passwords, PINs, or card details on preliminary qualification calls."
+  },
+  "sample_customer_profiles": [
+    {
+      "id": "eligible_english",
+      "customer_name": "Rahul Sharma",
+      "agent_name": "Ananya",
+      "agent_gender": "female",
+      "language_to_speak": "English",
+      "customer_note": "Existing Aangan Capital personal loan customer in Pune with clean repayment track record."
+    },
+    {
+      "id": "hindi_customer",
+      "customer_name": "Vikram Verma",
+      "agent_name": "Rohan",
+      "agent_gender": "male",
+      "language_to_speak": "Hindi",
+      "customer_note": "Existing Aangan Capital customer in Jaipur; prefers conversational Hindi."
+    },
+    {
+      "id": "business_owner_hinglish",
+      "customer_name": "Priya Nair",
+      "agent_name": "Ananya",
+      "agent_gender": "female",
+      "language_to_speak": "English",
+      "customer_note": "Existing Aangan Capital customer; runs a retail shop and often speaks Hinglish."
+    }
+  ]
+}
