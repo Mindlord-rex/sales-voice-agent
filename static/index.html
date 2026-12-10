@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aangan Capital — LAP Outbound Voice Agent</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>Aangan Capital</h1>
+        <p>Outbound Loan Against Property (LAP) Voice Qualification Agent</p>
+      </div>
+    </div>
+    <div class="status-group">
+      <span id="latencyBadge" class="badge badge-idle">Latency: —</span>
+      <span id="callStatusBadge" class="badge badge-idle">IDLE</span>
+      <span id="callTimer" class="timer">00:00</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- Left Sidebar: Call Setup & Voice Settings -->
+    <aside class="panel config-panel">
+      <h2>Call Setup</h2>
+
+      <label class="field">
+        <span>Sample Customer Profile</span>
+        <select id="profileSelect"></select>
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Company Name</span>
+          <input id="companyName" type="text" value="Aangan Capital" />
+        </label>
+        <label class="field">
+          <span>Customer Name</span>
+          <input id="customerName" type="text" value="Rahul Sharma" />
+        </label>
+      </div>
+
+      <div class="grid-3">
+        <label class="field">
+          <span>Agent Name</span>
+          <input id="agentName" type="text" value="Ananya" />
+        </label>
+        <label class="field">
+          <span>Gender</span>
+          <select id="agentGender">
+            <option value="female" selected>female</option>
+            <option value="male">male</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Language</span>
+          <select id="languageToSpeak">
+            <option value="English" selected>English</option>
+            <option value="Hindi">Hindi</option>
+            <option value="Hinglish">Hinglish</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Additional RAG Context</span>
+        <textarea id="ragContext" rows="2" placeholder="Customer relationship notes or approved FAQ context..."></textarea>
+      </label>
+
+      <hr />
+      <h3>Engine &amp; Voice (₹0 Stack)</h3>
+
+      <label class="field">
+        <span>Gemini API Key <small id="envKeyHint">(checking .env...)</small></span>
+        <input id="apiKeyInput" type="password" placeholder="Leave blank to use .env GEMINI_API_KEY" autocomplete="off" />
+      </label>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>Gemini Model</span>
+          <input id="modelName" type="text" value="gemini-3.1-flash-lite" />
+        </label>
+        <label class="field">
+          <span>STT Engine</span>
+          <select id="sttMode">
+            <option value="webspeech" selected>Browser Web Speech</option>
+            <option value="whisper">Local faster-whisper</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="grid-2">
+        <label class="field">
+          <span>TTS Mode</span>
+          <select id="ttsMode">
+            <option value="neural" selected>Streaming Neural (edge-tts)</option>
+            <option value="instant">Instant Browser Speech</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Pause Cutoff (ms)</span>
+          <input id="endpointMs" type="number" min="300" max="2000" step="50" value="650" />
+        </label>
+      </div>
+
+      <label class="checkbox-row">
+        <input id="editBeforeSend" type="checkbox" />
+        <span>Review/corrupt STT before sending (noisy-transcript test mode)</span>
+      </label>
+
+      <div class="action-row">
+        <button id="startCallBtn" class="btn btn-primary">Start Outbound Call</button>
+        <button id="endCallBtn" class="btn btn-danger" disabled>End &amp; Save</button>
+      </div>
+
+      <hr />
+      <h3>Saved Calls &amp; Recordings</h3>
+      <div id="savedCallsList" class="saved-calls">
+        <p class="muted">No saved calls yet.</p>
+      </div>
+    </aside>
+
+    <!-- Center: Live Call Transcript & Voice Controls -->
+    <section class="panel call-panel">
+      <div class="voice-hud">
+        <div class="hud-state">
+          <div id="voiceOrb" class="orb orb-idle"></div>
+          <div>
+            <strong id="voiceStateText">Ready to place outbound call</strong>
+            <div class="meter-wrap">
+              <div id="micMeterBar" class="meter-bar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="hud-buttons">
+          <button id="toggleMicBtn" class="btn btn-secondary" disabled>Mic: Off</button>
+          <button id="pttBtn" class="btn btn-secondary" disabled>Hold to Talk</button>
+          <button id="interruptBtn" class="btn btn-warn" disabled>Interrupt</button>
+          <button id="silenceBtn" class="btn btn-ghost" disabled title="Simulate long pause/silence">Send Silence</button>
+        </div>
+      </div>
+
+      <div id="transcriptContainer" class="transcript">
+        <div class="empty-state">
+          Configure customer details on the left and click <strong>Start Outbound Call</strong> to begin speaking.
+        </div>
+      </div>
+
+      <form id="textTurnForm" class="turn-composer">
+        <input
+          id="utteranceInput"
+          type="text"
+          placeholder="Type or review customer utterance (press Enter to send)..."
+          disabled
+        />
+        <button id="sendTurnBtn" type="submit" class="btn btn-primary" disabled>Send</button>
+      </form>
+    </section>
+
+    <!-- Right Sidebar: Eligibility & Context Inspector -->
+    <aside class="panel inspector-panel">
+      <h2>Qualification Tracker</h2>
+      <div id="dispositionBox" class="disposition-box">
+        <span>Disposition:</span>
+        <strong id="dispositionValue">IN_PROGRESS</strong>
+      </div>
+      <p id="disqualificationReason" class="reason-banner hidden"></p>
+
+      <div id="eligibilityList" class="eligibility-list"></div>
+
+      <details class="vars-drawer">
+        <summary>11 Required Context Variables (Live)</summary>
+        <pre id="variablesDump" class="code-box">{}</pre>
+      </details>
+
+      <details class="vars-drawer" id="recordingPlayerDrawer">
+        <summary>Latest Call Recording &amp; Exports</summary>
+        <div id="latestExports" class="exports-box">
+          <p class="muted">Finish a call to play/download its mixed WAV recording and transcript.</p>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
